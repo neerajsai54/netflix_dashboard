@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Netflix Analytics Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Header Section -->
+    <header class="header">
+        <div class="header-content">
+            <div class="header-left">
+                <div class="netflix-logo">
+                    <span class="netflix-text">NETFLIX</span>
+                </div>
+                <h1 class="dashboard-title">Analytics Dashboard</h1>
+            </div>
+            <div class="header-right">
+                <div class="header-info">
+                    <div class="current-date" id="currentDate"></div>
+                    <div class="last-updated">Last updated: <span id="lastUpdated"></span></div>
+                </div>
+                <div class="export-buttons">
+                    <button class="btn btn--outline btn--sm" onclick="exportToPDF()">Export PDF</button>
+                    <button class="btn btn--outline btn--sm" onclick="exportToExcel()">Export Excel</button>
+                </div>
+            </div>
+        </div>
+        <nav class="nav-tabs">
+            <button class="nav-tab active" onclick="switchTab('overview')">Overview</button>
+            <button class="nav-tab" onclick="switchTab('shows')">Shows</button>
+            <button class="nav-tab" onclick="switchTab('regional')">Regional</button>
+            <button class="nav-tab" onclick="switchTab('trends')">Trends</button>
+        </nav>
+    </header>
+
+    <div class="dashboard-container">
+        <!-- Sidebar Filters -->
+        <aside class="sidebar">
+            <h3>Filters</h3>
+            
+            <div class="filter-group">
+                <label for="dateRange">Date Range</label>
+                <select id="dateRange" class="form-control">
+                    <option value="all">All Time</option>
+                    <option value="12months">Last 12 Months</option>
+                    <option value="6months">Last 6 Months</option>
+                    <option value="3months">Last 3 Months</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label for="regionFilter">Region</label>
+                <select id="regionFilter" class="form-control">
+                    <option value="all">All Regions</option>
+                    <option value="North America">North America</option>
+                    <option value="Europe">Europe</option>
+                    <option value="Asia Pacific">Asia Pacific</option>
+                    <option value="Latin America">Latin America</option>
+                    <option value="EMEA">EMEA</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label for="genreFilter">Genre</label>
+                <select id="genreFilter" class="form-control" multiple>
+                    <option value="all">All Genres</option>
+                    <option value="Sci-Fi Horror">Sci-Fi Horror</option>
+                    <option value="Comedy Horror">Comedy Horror</option>
+                    <option value="Drama">Drama</option>
+                    <option value="Thriller">Thriller</option>
+                    <option value="Romance">Romance</option>
+                    <option value="Crime Mystery">Crime Mystery</option>
+                    <option value="True Crime">True Crime</option>
+                    <option value="Action Thriller">Action Thriller</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label for="contentType">Content Type</label>
+                <select id="contentType" class="form-control">
+                    <option value="all">All Content</option>
+                    <option value="series">TV Series</option>
+                    <option value="movies">Movies</option>
+                </select>
+            </div>
+
+            <button class="btn btn--primary btn--full-width" onclick="applyFilters()">Apply Filters</button>
+            <button class="btn btn--outline btn--full-width" onclick="resetFilters()">Reset</button>
+        </aside>
+
+        <!-- Main Dashboard Content -->
+        <main class="main-content">
+            <!-- Key Metrics Cards -->
+            <section class="metrics-cards">
+                <div class="metric-card">
+                    <div class="metric-icon">👥</div>
+                    <div class="metric-content">
+                        <div class="metric-value" id="totalSubscribers">309.1M</div>
+                        <div class="metric-label">Total Subscribers</div>
+                    </div>
+                </div>
+                
+                <div class="metric-card">
+                    <div class="metric-icon">💰</div>
+                    <div class="metric-content">
+                        <div class="metric-value" id="monthlyRevenue">$34,001M</div>
+                        <div class="metric-label">Monthly Revenue</div>
+                    </div>
+                </div>
+                
+                <div class="metric-card">
+                    <div class="metric-icon">🎬</div>
+                    <div class="metric-content">
+                        <div class="metric-value" id="contentLibrary">15,000</div>
+                        <div class="metric-label">Content Library</div>
+                    </div>
+                </div>
+                
+                <div class="metric-card">
+                    <div class="metric-icon">⭐</div>
+                    <div class="metric-content">
+                        <div class="metric-value" id="averageRating">7.8/10</div>
+                        <div class="metric-label">Average Rating</div>
+                    </div>
+                </div>
+                
+                <div class="metric-card">
+                    <div class="metric-icon">📱</div>
+                    <div class="metric-content">
+                        <div class="metric-value" id="monthlyActiveUsers">278.5M</div>
+                        <div class="metric-label">Monthly Active Users</div>
+                    </div>
+                </div>
+                
+                <div class="metric-card">
+                    <div class="metric-icon">📉</div>
+                    <div class="metric-content">
+                        <div class="metric-value" id="churnRate">3.8%</div>
+                        <div class="metric-label">Churn Rate</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Main Charts Section -->
+            <section class="charts-grid">
+                <!-- Top Shows Performance -->
+                <div class="chart-container" style="position: relative; height: 400px;">
+                    <h3 class="chart-title">Top Shows Performance</h3>
+                    <canvas id="topShowsChart"></canvas>
+                </div>
+
+                <!-- Regional Distribution -->
+                <div class="chart-container" style="position: relative; height: 400px;">
+                    <h3 class="chart-title">Regional Distribution</h3>
+                    <canvas id="regionalChart"></canvas>
+                </div>
+
+                <!-- Subscriber Growth -->
+                <div class="chart-container chart-wide" style="position: relative; height: 400px;">
+                    <h3 class="chart-title">Subscriber Growth Trend</h3>
+                    <canvas id="subscriberGrowthChart"></canvas>
+                </div>
+
+                <!-- Genre Performance -->
+                <div class="chart-container" style="position: relative; height: 400px;">
+                    <h3 class="chart-title">Genre Performance</h3>
+                    <canvas id="genreChart"></canvas>
+                </div>
+
+                <!-- Monthly Trends -->
+                <div class="chart-container chart-wide" style="position: relative; height: 400px;">
+                    <h3 class="chart-title">Revenue & Subscriber Trends</h3>
+                    <canvas id="monthlyTrendsChart"></canvas>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
